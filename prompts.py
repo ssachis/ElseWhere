@@ -46,6 +46,7 @@ Return JSON: {"companies": [ ... up to 3 ... ]}. Each company:
   "evidence_quote": "ONE sentence copied EXACTLY, character for character, from the page text, that shows they pursue the core idea",
   "execution": {"customer": "...", "geography": "a real city or country, e.g. \"Nairobi\" or \"India\"", "business_model": "...", "technology": "...", "channel": "..."},
   "divergent_axes": ["axis names where their execution clearly differs from the founder's"],
+  "where_you_meet": "ONE plain sentence on what they and the founder's idea have in common, starting \"You both\", everyday words, no jargon, 16 words max",
   "divergence_summary": "Same idea, but <the key difference>. 20 words max.",
   "lesson": "one concrete thing the founder can learn from how this company executed it",
   "relationship": "competitor | collaborator",

@@ -237,6 +237,7 @@ def _build_universe(page: dict, c: dict, core: dict) -> dict:
         "funding": funding,
         "ticker": ticker,
         "stage_url": (page.get("url") or "") if (stage_ != "unknown" or funding or ticker) else "",
+        "where_you_meet": (c.get("where_you_meet") or "").strip(),
         "divergence_summary": c.get("divergence_summary", ""),
         "lesson": c.get("lesson", ""),
         "relationship": c.get("relationship", "collaborator"),

@@ -77,7 +77,8 @@
   .sec>summary .hint{color:var(--dim);font-weight:400;font-size:12px;margin-left:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
   .sec>div{padding:0 14px 14px}
   .takeaway{font-size:15px;font-weight:600;line-height:1.4}
-  .takeaway small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1.3px;color:var(--dim);font-weight:600;margin-bottom:6px}
+  .meet{font-size:14px;line-height:1.45;color:var(--text);padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+  .meet small,.takeaway small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1.3px;color:var(--dim);font-weight:600;margin-bottom:6px}
   h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin:28px 0 12px;font-weight:600}
   h3:first-child{margin-top:0}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
@@ -189,6 +190,7 @@
   #ticker{position:absolute;right:16px;bottom:14px;z-index:3;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);
     background:rgba(14,14,14,.85);border:1px solid var(--line);border-radius:999px;padding:6px 12px;opacity:0;transition:opacity .4s;max-width:46%}
   #ticker.on{opacity:1}
+  #ticker:not(.on){pointer-events:none}
   #ticker:has(#privacy:not([hidden])){flex-wrap:wrap;row-gap:6px}
   #privacy{display:flex;flex-basis:100%;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;border-top:1px solid var(--line, rgba(255,255,255,.12))}
   #privacy[hidden]{display:none}
@@ -261,6 +263,7 @@
   .cmp td:first-child{color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:1px;width:84px;padding-top:9px}
   .cmp tr.diff td:nth-child(3){color:var(--sun);font-weight:600}
   .cmp tr.same td:nth-child(3)::after{content:"  same";color:var(--faint);font-size:11px}
+  .cmp tr.diff td:nth-child(3)::after{content:"  differs";color:var(--faint);font-size:11px;font-weight:400}
   blockquote{margin:0;padding:10px 12px;border-left:3px solid var(--collab);background:rgba(26,26,26,.4);border-radius:8px;font-size:13px}
   .v-verified{color:var(--ok)} .v-partial{color:var(--warn)} .v-unverified{color:var(--comp)}
   .status{display:inline-flex;align-items:center;gap:6px;font-weight:700}
@@ -907,12 +910,15 @@ function closeDrawer(which){
   endTour(false);
   S.listOpen = false; deselect();
 }
+// "same" only when the two values really match (loosely), never just because the model listed no difference
+const sameVal = (a, b) => { const n = x => String(x || "").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+  const x = n(a), y = n(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
 function renderDetail(u){
   const yours = S.core ? S.core.user_execution : {};
   const sim = similarity(u); const st = STATUS[u.status];
   const rel = u.kind === "inspiration" ? `Other industry · ${u.industry}` : u.relationship === "competitor" ? "Direct competitor" : "Possible partner";
   const take = u.kind === "inspiration" && u.transfer ? [`Why ${(u.industry || "this industry").toLowerCase()}?`, u.transfer]
-    : u.relationship === "collaborator" && u.relationship_reason ? ["How you could team up", u.relationship_reason] : ["The lesson for you", u.lesson];
+    : u.relationship === "collaborator" && u.relationship_reason ? ["How you could team up", u.relationship_reason] : ["What you could learn", u.lesson];
   const nDiff = (u.divergent_axes || []).length, nUnk = (u.unknown_axes || []).length;
   const stLabel = STAGES[u.stage];
   const showStage = stLabel && !(u.stage === "shut_down" && u.status === "shut_down");
@@ -939,13 +945,14 @@ function renderDetail(u){
       </div>
       <div class="lks">${webLink}${receipt ? `<a class="lk" href="${esc(receipt)}" target="_blank" rel="noopener" title="${esc(u.source_title || "")}">Source ↗</a>` : ""}</div>
     </div>
-    <div class="card" style="${u.kind === "inspiration" ? "border-color:#333333" : ""}"><div class="takeaway"><small>${take[0]}</small>${esc(take[1])}</div></div>
+    <div class="card" style="${u.kind === "inspiration" ? "border-color:#333333" : ""}">${u.where_you_meet ? `<div class="meet"><small>Where you meet</small>${esc(u.where_you_meet)}</div>` : ""}<div class="takeaway"><small>${take[0]}</small>${esc(take[1])}</div></div>
 
     <details class="sec"><summary>Where they split from you<span class="hint">${u.kind === "inspiration" ? "different industry" : nUnk ? `${nDiff} differ · ${nUnk} unknown` : `${nDiff} of 5 choices differ`}</span></summary><div>
       <div style="margin-bottom:10px">${esc(u.divergence_summary)}</div>
       <table class="cmp"><tr><td></td><td style="color:var(--dim)">You</td><td style="color:var(--dim)">Them</td></tr>
       ${AXES.map(a => { const d = (u.divergent_axes || []).includes(a), k = (u.unknown_axes || []).includes(a);
-        return `<tr class="${k ? "unk" : d ? "diff" : "same"}"><td>${AXIS_NAME[a]}</td><td>${esc(yours[a])}</td><td>${esc(u.execution?.[a])}</td></tr>`; }).join("")}
+        const sm = !k && !d && sameVal(yours[a], u.execution?.[a]);
+        return `<tr class="${k ? "unk" : d ? "diff" : sm ? "same" : ""}"><td>${AXIS_NAME[a]}</td><td>${esc(yours[a])}</td><td>${esc(u.execution?.[a])}</td></tr>`; }).join("")}
       </table>
       ${u.relationship_reason ? `<div class="sub" style="margin-top:10px;font-size:12.5px">${esc(u.relationship_reason)}</div>` : ""}</div></details>
 
@@ -1140,12 +1147,13 @@ function handle(ev){
   else if (ev.type === "universe") onUniverse(ev);
   else if (ev.type === "status") onStatus(ev);
   else if (ev.type === "analysis") onAnalysis(ev);
-  else if (ev.type === "done"){ S.done = true; renderGrave(); setTimeout(autoFocus, 700); setTicker(`Done · ${ev.count} universes found and checked`, true); loadDemos(); }
+  else if (ev.type === "done"){ S.done = true; renderGrave(); setTimeout(autoFocus, 700); $("ticker").classList.remove("on", "done"); loadDemos(); }
   else if (ev.type === "privacy") onPrivacy(ev);
   else if (ev.type === "error"){ setTicker("Error: " + ev.msg, true); $("ticker").style.borderColor = "var(--comp)"; }
 }
 // Receipt for the idea itself: when the server discarded it, plus a button that clears it from this browser too.
 function onPrivacy(ev){
+  return; // privacy line hidden in the UI (kept the code in case we want it back)
   const d = new Date(ev.discarded_at); const t = isNaN(d) ? "" : d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
   $("privacy").innerHTML = (ev.stored ? "This run was saved to this server's Replay list." : `Your idea was discarded${t ? " at " + t : ""}. Nothing stored on our server.`)
     + ` <button type="button" id="forget">Forget this run</button>`;

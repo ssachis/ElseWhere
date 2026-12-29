@@ -96,6 +96,7 @@ const UNIVERSES = [
   // Other industries, same core mechanism
   U({ id: "m09", name: "HarvestFlow", kind: "inspiration", industry: "Farming", one_liner: "Seasonal income forecasting by SMS for smallholder farmers.",
       transfer: "Their 'lean week' SMS warning, sent 10 days before cash runs out.",
+      where_you_meet: "You both text people an early warning before their money runs short.",
       execution: { customer: "smallholder farmers", geography: "East Africa", business_model: "co-op license", technology: "SMS", channel: "farmer co-ops" },
       divergent_axes: ["customer", "geography", "business_model", "channel"], divergence_summary: "Same mechanism applied to farm income instead of shop cash.",
       relationship_reason: "Different industry; their warning model transfers directly.",
@@ -104,6 +105,7 @@ const UNIVERSES = [
       source_url: "https://example.com/harvestflow", lens: "cross", lens_label: "Other industry: farming" }),
   U({ id: "m10", name: "Steady Gig", kind: "inspiration", industry: "Gig work", one_liner: "Income-smoothing app that tells rideshare drivers what's safe to spend.",
       transfer: "The 'safe to spend today' single number instead of a ledger.",
+      where_you_meet: "You both turn messy daily income into one clear number people can act on.",
       execution: { customer: "rideshare drivers", geography: "United States", business_model: "freemium", technology: "bank-linked app", channel: "app store" },
       divergent_axes: ["customer", "geography", "technology", "channel"], divergence_summary: "Same mechanism for drivers' volatile daily income.",
       relationship_reason: "Different industry.",
